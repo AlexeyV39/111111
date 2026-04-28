@@ -1,0 +1,3 @@
+V8 MAXIMUM PRO
+Solitaire: app-like bigger cards and full-height layout.
+PWA: iPhone meta, manifest scope/start_url, .nojekyll, 404 fallback.

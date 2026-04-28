@@ -1,0 +1,425 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Arial;background:radial-gradient(circle at top,#14784b,#06351f 70%);color:#fff;touch-action:none}button{border:0;border-radius:14px;padding:10px 12px;background:#ffffff18;color:white;font-weight:800;box-shadow:inset 0 0 0 1px #ffffff25}button:active{transform:scale(.97)}#app{height:100dvh;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom);display:flex;flex-direction:column;gap:7px}.top{display:flex;align-items:center;justify-content:space-between;font-size:14px}.top b:first-child{font-size:18px}.stats{display:flex;gap:9px;font-size:13px}.toolbar{display:grid;grid-template-columns:1.2fr 1fr .65fr .65fr .9fr;gap:6px}.bottom{display:flex;justify-content:space-around;font-size:12px;background:#0000001d;border-radius:14px;padding:5px}#modeBadge{margin-left:7px;background:#ffd166;color:#1a1a1a;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:900}#board{flex:1;min-height:0}.upper{display:grid;grid-template-columns:54px 96px 1fr 224px;gap:7px;align-items:start;margin-top:2px}.slot,.foundation,.pile{border:1px dashed #ffffff55;border-radius:12px;background:#00000018;position:relative}.slot,.foundation{height:78px}.foundations{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.foundation{display:flex;align-items:center;justify-content:center;color:#ffffff69;font-weight:900}.tableau{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:8px;height:calc(100dvh - 205px)}.pile{min-height:100%;overflow:visible}.card{width:54px;height:78px;border-radius:10px;background:linear-gradient(145deg,#fff,#e9e9e9);position:absolute;left:50%;transform:translateX(-50%);color:#111;box-shadow:0 4px 10px #0006, inset 0 0 0 1px #0001;font-weight:900;user-select:none;touch-action:none}.card.red{color:#c7182f}.card.back{background:linear-gradient(135deg,#123f98,#0d2a68);box-shadow:inset 0 0 0 3px #ffffff25,0 4px 10px #0006}.card.back:after{content:'✦';position:absolute;inset:8px;border:2px solid #ffffff55;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px}.topv,.bot{position:absolute;font-size:13px;line-height:12px;text-align:center}.topv{top:5px;left:6px}.bot{bottom:5px;right:6px;transform:rotate(180deg)}.mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px}.selected{outline:3px solid #ffd166}.dragging{z-index:9999;pointer-events:none;transform:none!important}.waste .card:nth-child(1){left:28px}.waste .card:nth-child(2){left:48px}.waste .card:nth-child(3){left:68px}.modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10000;padding:16px}.modal.show{display:flex}.panel{width:min(440px,100%);background:#0a2d20;border:1px solid #ffffff26;border-radius:24px;padding:18px;box-shadow:0 20px 70px #000}.panel h2{margin:0 0 6px}.panel p{margin:0 0 12px;color:#d9fff0}.modes{display:grid;gap:8px}.mode{padding:12px;border-radius:18px;background:#ffffff12;text-align:left}.mode b{display:block;font-size:18px}.mode span{font-size:13px;color:#d9fff0}.wide{width:100%;margin-top:10px;background:#ffd166;color:#222}#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%) translateY(30px);background:#111;color:white;padding:10px 14px;border-radius:999px;opacity:0;transition:.2s;z-index:20000;font-weight:800;box-shadow:0 10px 30px #0008}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}@media(max-width:430px){.card{width:46px;height:67px;border-radius:9px}.slot,.foundation{height:67px}.upper{grid-template-columns:46px 82px 1fr 190px}.topv,.bot{font-size:11px;line-height:10px}.mid{font-size:25px}.tableau{gap:4px;height:calc(100dvh - 198px)}.toolbar button{padding:9px 7px;font-size:12px}.stats{gap:5px;font-size:12px}}
+
+
+/* V6.4 FINAL SOLITAIRE UI */
+.top{
+  position:relative;
+  padding-left:46px;
+  min-height:34px;
+}
+.homeBtn{
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:36px;
+  height:32px;
+  border-radius:12px;
+  background:rgba(0,0,0,.28);
+  border:1px solid rgba(255,255,255,.18);
+  color:#fff;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:22px;
+  font-weight:1000;
+  line-height:1;
+  box-shadow:inset 0 1px rgba(255,255,255,.18), 0 4px 12px rgba(0,0,0,.22);
+}
+.homeBtn:active{
+  transform:translateY(-50%) scale(.96);
+}
+.toolbar{
+  grid-template-columns:1.1fr 1fr .62fr .62fr .9fr;
+}
+@media(max-width:430px){
+  .top{
+    padding-left:42px;
+  }
+  .homeBtn{
+    width:34px;
+    height:30px;
+    border-radius:11px;
+    font-size:20px;
+  }
+}
+
+
+/* V6.9 SOLITAIRE BIG CARDS */
+:root{
+  --card-w: clamp(48px, 12.6vw, 62px);
+  --card-h: calc(var(--card-w) * 1.42);
+  --card-step: clamp(28px, 7.2vw, 36px);
+}
+
+body{
+  overflow:hidden!important;
+}
+
+#app{
+  height:100dvh!important;
+  overflow:hidden!important;
+}
+
+.top{
+  min-height:42px!important;
+  padding-top:4px!important;
+  padding-bottom:2px!important;
+}
+
+.toolbar{
+  margin-top:4px!important;
+  margin-bottom:6px!important;
+  gap:8px!important;
+}
+
+.toolbar button{
+  min-height:44px!important;
+  border-radius:16px!important;
+}
+
+.board,
+#board,
+.game,
+.play,
+.table,
+main{
+  min-height:0;
+}
+
+.card,
+.playing-card,
+.s-card,
+.sol-card{
+  width:var(--card-w)!important;
+  height:var(--card-h)!important;
+  min-width:var(--card-w)!important;
+  min-height:var(--card-h)!important;
+  border-radius:10px!important;
+  font-size:clamp(17px, 4.5vw, 22px)!important;
+  box-shadow:0 7px 12px rgba(0,0,0,.38)!important;
+}
+
+.card .rank,
+.card .suit{
+  font-size:inherit!important;
+}
+
+.pile,
+.slot,
+.foundation,
+.stock,
+.waste{
+  width:var(--card-w)!important;
+  min-width:var(--card-w)!important;
+  min-height:var(--card-h)!important;
+  border-radius:12px!important;
+}
+
+.columns,
+.tableau,
+#tableau,
+#columns{
+  gap:5px!important;
+  align-items:start!important;
+}
+
+.column,
+.tableau-col,
+.col{
+  width:var(--card-w)!important;
+  min-width:var(--card-w)!important;
+}
+
+.column .card,
+.tableau-col .card,
+.col .card,
+.column .playing-card,
+.tableau-col .playing-card,
+.col .playing-card{
+  margin-top:calc(var(--card-step) - var(--card-h))!important;
+}
+
+.column .card:first-child,
+.tableau-col .card:first-child,
+.col .card:first-child,
+.column .playing-card:first-child,
+.tableau-col .playing-card:first-child,
+.col .playing-card:first-child{
+  margin-top:0!important;
+}
+
+.board,
+#board,
+.solitaire-board,
+.game-board{
+  height:calc(100dvh - 150px)!important;
+  min-height:calc(100dvh - 150px)!important;
+  padding-bottom:8px!important;
+}
+
+.footer,
+.bottom,
+.stats-bottom{
+  position:absolute!important;
+  bottom:calc(env(safe-area-inset-bottom) + 4px)!important;
+  left:10px!important;
+  right:10px!important;
+  pointer-events:none;
+}
+
+@media(max-width:430px){
+  :root{
+    --card-w: clamp(49px, 12.45vw, 58px);
+    --card-h: calc(var(--card-w) * 1.42);
+    --card-step: clamp(29px, 7.4vw, 35px);
+  }
+
+  .top b,
+  .title{
+    font-size:26px!important;
+  }
+
+  .stats{
+    font-size:18px!important;
+  }
+
+  .toolbar button{
+    font-size:16px!important;
+    min-height:42px!important;
+  }
+}
+
+@media(max-height:760px){
+  :root{
+    --card-w: clamp(45px, 11.9vw, 54px);
+    --card-h: calc(var(--card-w) * 1.42);
+    --card-step: clamp(26px, 6.8vw, 32px);
+  }
+
+  .toolbar button{
+    min-height:38px!important;
+    font-size:14px!important;
+  }
+
+  .board,
+  #board,
+  .solitaire-board,
+  .game-board{
+    height:calc(100dvh - 135px)!important;
+    min-height:calc(100dvh - 135px)!important;
+  }
+}
+
+
+/* V8 MAXIMUM PRO — SOLITAIRE APP-LIKE UI */
+html, body{
+  height:100%;
+  overflow:hidden!important;
+  overscroll-behavior:none;
+  touch-action:manipulation;
+}
+
+body.solitaire-max,
+body{
+  background:
+    radial-gradient(circle at 50% -8%, rgba(83,215,142,.35), transparent 22%),
+    radial-gradient(circle at 50% 28%, #137a49 0%, #075732 42%, #03351f 100%)!important;
+}
+
+#app, .app, main{
+  height:100dvh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+}
+
+/* верх как в iOS-приложении */
+.top{
+  position:relative!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-height:48px!important;
+  padding:calc(env(safe-area-inset-top) + 4px) 10px 2px 10px!important;
+  margin:0!important;
+}
+
+.top b{
+  font-size:clamp(30px, 8vw, 42px)!important;
+  line-height:1!important;
+  letter-spacing:-.04em!important;
+}
+
+#modeBadge, .badge{
+  font-size:clamp(14px, 3.4vw, 18px)!important;
+  padding:5px 11px!important;
+  border-radius:999px!important;
+  background:#ffd85d!important;
+  color:#10100a!important;
+  font-weight:1000!important;
+}
+
+.stats{
+  margin-left:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  font-size:clamp(22px, 6.7vw, 34px)!important;
+  font-weight:1000!important;
+  white-space:nowrap!important;
+}
+
+.homeBtn{
+  width:42px!important;
+  height:42px!important;
+  border-radius:15px!important;
+  background:rgba(0,0,0,.22)!important;
+  border:1px solid rgba(255,255,255,.20)!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.18), 0 6px 14px rgba(0,0,0,.22)!important;
+}
+
+/* кнопки режима */
+.toolbar{
+  display:grid!important;
+  grid-template-columns:1.18fr 1.08fr .64fr .64fr .96fr!important;
+  gap:8px!important;
+  padding:5px 10px 8px!important;
+  margin:0!important;
+}
+
+.toolbar button{
+  min-height:46px!important;
+  border-radius:17px!important;
+  font-size:clamp(16px,4vw,21px)!important;
+  font-weight:1000!important;
+  background:rgba(255,255,255,.12)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  color:#fff!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.15), 0 4px 12px rgba(0,0,0,.12)!important;
+}
+
+/* размеры карт — крупнее и плотнее */
+:root{
+  --v8-card-w: clamp(52px, 12.9vw, 66px);
+  --v8-card-h: calc(var(--v8-card-w) * 1.42);
+  --v8-step: clamp(34px, 8.7vw, 45px);
+  --v8-gap: clamp(4px, 1vw, 7px);
+}
+
+/* распространённые классы карт/слотов в сборке */
+.card, .playing-card, .s-card, .sol-card, [class*="card"]{
+  border-radius:12px!important;
+}
+
+.card:not(.game-card):not(.hub-card),
+.playing-card,
+.s-card,
+.sol-card{
+  width:var(--v8-card-w)!important;
+  height:var(--v8-card-h)!important;
+  min-width:var(--v8-card-w)!important;
+  min-height:var(--v8-card-h)!important;
+  font-size:clamp(18px,4.6vw,24px)!important;
+  box-shadow:0 8px 14px rgba(0,0,0,.36)!important;
+}
+
+.card.back, .closed, .face-down{
+  background:linear-gradient(145deg,#184aa8,#082560)!important;
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.20), inset 0 0 0 9px rgba(255,255,255,.08), 0 8px 14px rgba(0,0,0,.34)!important;
+}
+
+/* поле на весь экран */
+.board, #board, .game-board, .solitaire-board, .table, #table{
+  height:calc(100dvh - 142px - env(safe-area-inset-top))!important;
+  min-height:calc(100dvh - 142px - env(safe-area-inset-top))!important;
+  padding:6px 8px 34px!important;
+  overflow:hidden!important;
+}
+
+/* слоты/колонки */
+.pile, .slot, .foundation, .stock, .waste, [class*="pile"], [class*="slot"]{
+  width:var(--v8-card-w)!important;
+  min-width:var(--v8-card-w)!important;
+  min-height:var(--v8-card-h)!important;
+  border-radius:13px!important;
+}
+
+.columns, .tableau, #columns, #tableau, .cols{
+  display:grid!important;
+  grid-template-columns:repeat(7, var(--v8-card-w))!important;
+  justify-content:space-between!important;
+  gap:var(--v8-gap)!important;
+  align-items:start!important;
+}
+
+.column, .tableau-col, .col, [class*="column"]{
+  width:var(--v8-card-w)!important;
+  min-width:var(--v8-card-w)!important;
+}
+
+/* расстояние между картами в столбцах */
+.column .card, .tableau-col .card, .col .card,
+.column .playing-card, .tableau-col .playing-card, .col .playing-card,
+[class*="column"] .card{
+  margin-top:calc(var(--v8-step) - var(--v8-card-h))!important;
+}
+
+.column .card:first-child, .tableau-col .card:first-child, .col .card:first-child,
+.column .playing-card:first-child, .tableau-col .playing-card:first-child, .col .playing-card:first-child{
+  margin-top:0!important;
+}
+
+/* нижняя статистика не занимает полезное место */
+.footer, .bottom, .stats-bottom{
+  position:absolute!important;
+  left:14px!important;
+  right:14px!important;
+  bottom:calc(env(safe-area-inset-bottom) + 8px)!important;
+  height:28px!important;
+  border-radius:999px!important;
+  background:rgba(0,0,0,.10)!important;
+  backdrop-filter:blur(6px)!important;
+  pointer-events:none!important;
+  font-size:clamp(14px, 3.6vw, 18px)!important;
+}
+
+/* iPhone 12/13/14/15 */
+@media(max-width:430px){
+  :root{
+    --v8-card-w: clamp(53px, 12.8vw, 60px);
+    --v8-card-h: calc(var(--v8-card-w) * 1.42);
+    --v8-step: clamp(35px, 8.4vw, 40px);
+  }
+
+  .top{
+    min-height:50px!important;
+  }
+
+  .toolbar{
+    padding-top:6px!important;
+    padding-bottom:8px!important;
+  }
+
+  .toolbar button{
+    min-height:44px!important;
+  }
+}
+
+/* маленькие экраны по высоте */
+@media(max-height:760px){
+  :root{
+    --v8-card-w: clamp(48px, 12vw, 55px);
+    --v8-card-h: calc(var(--v8-card-w) * 1.42);
+    --v8-step: clamp(30px, 7.5vw, 35px);
+  }
+
+  .top b{font-size:30px!important}
+  .stats{font-size:24px!important}
+  .toolbar button{min-height:38px!important;font-size:14px!important}
+
+  .board, #board, .game-board, .solitaire-board, .table, #table{
+    height:calc(100dvh - 126px - env(safe-area-inset-top))!important;
+    min-height:calc(100dvh - 126px - env(safe-area-inset-top))!important;
+  }
+}
